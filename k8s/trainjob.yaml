@@ -1,0 +1,45 @@
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata:
+  name: loopdist-w2
+spec:
+  runtimeRef:
+    name: torch-distributed
+  trainer:
+    image: <torch 2.6 이상 이미지>
+    command: ["bash", "-c"]
+    args:
+      - |
+        set -euo pipefail
+        cd /code && pip install -e . -q
+        OUT=/data/runs/w2 exec bash scripts/run_torchrun.sh --steps 2000
+    numNodes: 1
+    numProcPerNode: 2
+    resourcesPerNode:
+      requests: {cpu: "4", memory: 16Gi}
+      limits: {cpu: "16", memory: 32Gi, nvidia.com/gpu: "2"}
+  runtimePatches:
+    - manager: example.com/loopdist
+      trainingRuntimeSpec:
+        template:
+          spec:
+            replicatedJobs:
+              - name: node
+                template:
+                  spec:
+                    template:
+                      spec:
+                        containers:
+                          - name: node
+                            volumeMounts:
+                              - name: code
+                                mountPath: /code
+                              - name: data
+                                mountPath: /data
+                        volumes:
+                          - name: code
+                            persistentVolumeClaim:
+                              claimName: <코드 PVC>
+                          - name: data
+                            persistentVolumeClaim:
+                              claimName: <결과 PVC>

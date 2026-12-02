@@ -1,0 +1,13 @@
+[project]
+name = "loopdist"
+version = "0.1.0"
+description = "루프 트랜스포머(Ouro 방식) 마스크 예측 사전학습의 분산 학습: DeviceMesh + FSDP2 + DCP"
+requires-python = ">=3.11"
+dependencies = ["torch>=2.6", "numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
